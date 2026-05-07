@@ -1,0 +1,1073 @@
+FILE: frontend/package.json
+```json
+{
+  "name": "food-blog-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vite": "^5.1.6"
+  }
+}
+```
+
+FILE: frontend/vite.config.js
+```javascript
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
+
+export default defineConfig({
+  base: './',
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src')
+    }
+  }
+})
+```
+
+FILE: frontend/index.html
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美食博客</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+```
+
+FILE: frontend/src/main.js
+```javascript
+import { createApp } from 'vue'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import App from './App.vue'
+import HomeView from './views/HomeView.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: HomeView
+  }
+]
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes
+})
+
+const app = createApp(App)
+app.use(router)
+app.mount('#app')
+```
+
+FILE: frontend/src/App.vue
+```vue
+<script setup>
+import { RouterView } from 'vue-router'
+</script>
+
+<template>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-container">
+        <img src="/workspace/user-preview/images/ai_image_20260127_182159_254_3df92acb86e14cf28a23e3fb5512b6a7.png" alt="美食博客Logo" class="logo">
+        <h1>美食博客</h1>
+      </div>
+      <nav class="main-nav">
+        <router-link to="/" class="nav-link">首页</router-link>
+      </nav>
+    </header>
+    <main class="main-content">
+      <RouterView />
+    </main>
+    <footer class="app-footer">
+      <p>&copy; 2024 美食博客 - 分享美味，传递幸福</p>
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f8f5f2;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #ff6b6b, #ffa500);
+  color: white;
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+}
+
+.logo-container h1 {
+  font-size: 1.8rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.main-nav {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+
+.nav-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.nav-link:hover, .nav-link.router-link-active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.app-footer {
+  background-color: #333;
+  color: white;
+  text-align: center;
+  padding: 1rem;
+  margin-top: auto;
+}
+
+@media (max-width: 768px) {
+  .main-nav {
+    margin-left: 0;
+    margin-top: 1rem;
+  }
+  
+  .logo-container {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .main-content {
+    padding: 1rem;
+  }
+}
+</style>
+```
+
+FILE: frontend/src/router/index.js
+```javascript
+import { createRouter, createWebHashHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: HomeView
+  }
+]
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes
+})
+
+export default router
+```
+
+FILE: frontend/src/views/HomeView.vue
+```vue
+<script setup>
+import { ref, onMounted } from 'vue'
+import ArticleList from '../components/ArticleList.vue'
+import RecipeList from '../components/RecipeList.vue'
+import api from '../api/api'
+
+const articles = ref([])
+const recipes = ref([])
+const loading = ref(true)
+const error = ref(null)
+
+const fetchData = async () => {
+  try {
+    loading.value = true
+    const [articlesRes, recipesRes] = await Promise.all([
+      api.getArticles(),
+      api.getRecipes()
+    ])
+    articles.value = articlesRes.data
+    recipes.value = recipesRes.data
+  } catch (err) {
+    error.value = '加载数据失败，请稍后重试'
+    console.error('Error fetching data:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  fetchData()
+})
+</script>
+
+<template>
+  <div class="home-container">
+    <h1 class="page-title">欢迎来到美食博客</h1>
+    
+    <div v-if="error" class="error-message">
+      {{ error }}
+    </div>
+    
+    <div v-if="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>加载中...</p>
+    </div>
+    
+    <div v-if="!loading && !error">
+      <ArticleList :articles="articles" />
+      <RecipeList :recipes="recipes" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.home-container {
+  padding: 2rem 0;
+}
+
+.page-title {
+  text-align: center;
+  color: #ff6b6b;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  font-weight: 700;
+}
+
+.error-message {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.spinner {
+  border: 4px solid rgba(255, 107, 107, 0.3);
+  border-top: 4px solid #ff6b6b;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>
+```
+
+FILE: frontend/src/components/ArticleList.vue
+```vue
+<script setup>
+defineProps({
+  articles: {
+    type: Array,
+    required: true,
+    default: () => []
+  }
+})
+</script>
+
+<template>
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">美食文章</h2>
+      <div class="section-divider"></div>
+    </div>
+    
+    <div class="articles-grid">
+      <div v-for="(article, index) in articles" :key="article.id" class="article-card">
+        <div class="article-image-container">
+          <img :src="article.imageUrl" :alt="article.title" class="article-image">
+          <div class="article-date">{{ article.date }}</div>
+        </div>
+        <div class="article-content">
+          <h3 class="article-title">{{ article.title }}</h3>
+          <p class="article-excerpt">{{ article.excerpt }}</p>
+          <div class="article-meta">
+            <span class="author">作者: {{ article.author }}</span>
+            <span class="read-time">{{ article.readTime }}分钟阅读</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.section {
+  margin-bottom: 3rem;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  color: #ff6b6b;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-divider {
+  height: 3px;
+  width: 80px;
+  background: linear-gradient(90deg, #ff6b6b, #ffa500);
+  margin: 0 auto;
+}
+
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.article-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.article-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.article-image-container {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.article-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.article-card:hover .article-image {
+  transform: scale(1.05);
+}
+
+.article-date {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(255, 107, 107, 0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.article-content {
+  padding: 1.5rem;
+}
+
+.article-title {
+  color: #333;
+  font-size: 1.3rem;
+  margin-bottom: 0.8rem;
+  line-height: 1.4;
+}
+
+.article-excerpt {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.author, .read-time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .articles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+```
+
+FILE: frontend/src/components/RecipeList.vue
+```vue
+<script setup>
+defineProps({
+  recipes: {
+    type: Array,
+    required: true,
+    default: () => []
+  }
+})
+</script>
+
+<template>
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">热门食谱</h2>
+      <div class="section-divider"></div>
+    </div>
+    
+    <div class="recipes-grid">
+      <div v-for="(recipe, index) in recipes" :key="recipe.id" class="recipe-card">
+        <div class="recipe-image-container">
+          <img :src="recipe.imageUrl" :alt="recipe.title" class="recipe-image">
+          <div class="recipe-rating">
+            <span>⭐ {{ recipe.rating }}</span>
+          </div>
+        </div>
+        <div class="recipe-content">
+          <h3 class="recipe-title">{{ recipe.title }}</h3>
+          <div class="recipe-meta">
+            <span class="difficulty">难度: {{ recipe.difficulty }}</span>
+            <span class="cooking-time">⏱️ {{ recipe.cookingTime }}分钟</span>
+          </div>
+          <p class="recipe-description">{{ recipe.description }}</p>
+          <div class="recipe-tags">
+            <span v-for="(tag, tagIndex) in recipe.tags" :key="tagIndex" class="tag">{{ tag }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.section {
+  margin-bottom: 3rem;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  color: #ff6b6b;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-divider {
+  height: 3px;
+  width: 80px;
+  background: linear-gradient(90deg, #ff6b6b, #ffa500);
+  margin: 0 auto;
+}
+
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.recipe-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.recipe-image-container {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.recipe-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.recipe-card:hover .recipe-image {
+  transform: scale(1.05);
+}
+
+.recipe-rating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 215, 0, 0.9);
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.recipe-content {
+  padding: 1.5rem;
+}
+
+.recipe-title {
+  color: #333;
+  font-size: 1.3rem;
+  margin-bottom: 0.8rem;
+  line-height: 1.4;
+}
+
+.recipe-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.difficulty, .cooking-time {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.recipe-description {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  background: #ff6b6b;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .recipes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+```
+
+FILE: frontend/src/api/api.js
+```javascript
+import axios from 'axios'
+
+const API_BASE_URL = '/10000028/api'
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 10000
+})
+
+export default {
+  getArticles() {
+    return api.get('/articles')
+  },
+  getRecipes() {
+    return api.get('/recipes')
+  }
+}
+```
+
+FILE: backend/pom.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.4</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.example</groupId>
+    <artifactId>food-blog-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>food-blog-backend</name>
+    <description>美食博客后端服务</description>
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+FILE: backend/src/main/java/com/example/foodblog/FoodBlogApplication.java
+```java
+package com.example.foodblog;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class FoodBlogApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(FoodBlogApplication.class, args);
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/controller/ArticleController.java
+```java
+package com.example.foodblog.controller;
+
+import com.example.foodblog.model.Article;
+import com.example.foodblog.service.ArticleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/articles")
+public class ArticleController {
+    
+    private final ArticleService articleService;
+    
+    @Autowired
+    public ArticleController(ArticleService articleService) {
+        this.articleService = articleService;
+    }
+    
+    @GetMapping
+    public List<Article> getAllArticles() {
+        return articleService.getAllArticles();
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/controller/RecipeController.java
+```java
+package com.example.foodblog.controller;
+
+import com.example.foodblog.model.Recipe;
+import com.example.foodblog.service.RecipeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/recipes")
+public class RecipeController {
+    
+    private final RecipeService recipeService;
+    
+    @Autowired
+    public RecipeController(RecipeService recipeService) {
+        this.recipeService = recipeService;
+    }
+    
+    @GetMapping
+    public List<Recipe> getAllRecipes() {
+        return recipeService.getAllRecipes();
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/model/Article.java
+```java
+package com.example.foodblog.model;
+
+import java.util.Objects;
+
+public class Article {
+    private Long id;
+    private String title;
+    private String excerpt;
+    private String author;
+    private String date;
+    private String readTime;
+    private String imageUrl;
+    
+    public Article() {}
+    
+    public Article(Long id, String title, String excerpt, String author, String date, String readTime, String imageUrl) {
+        this.id = id;
+        this.title = title;
+        this.excerpt = excerpt;
+        this.author = author;
+        this.date = date;
+        this.readTime = readTime;
+        this.imageUrl = imageUrl;
+    }
+    
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getTitle() {
+        return title;
+    }
+    
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    
+    public String getExcerpt() {
+        return excerpt;
+    }
+    
+    public void setExcerpt(String excerpt) {
+        this.excerpt = excerpt;
+    }
+    
+    public String getAuthor() {
+        return author;
+    }
+    
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+    
+    public String getDate() {
+        return date;
+    }
+    
+    public void setDate(String date) {
+        this.date = date;
+    }
+    
+    public String getReadTime() {
+        return readTime;
+    }
+    
+    public void setReadTime(String readTime) {
+        this.readTime = readTime;
+    }
+    
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Article article = (Article) o;
+        return Objects.equals(id, article.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+    
+    @Override
+    public String toString() {
+        return "Article{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", excerpt='" + excerpt + '\'' +
+                ", author='" + author + '\'' +
+                ", date='" + date + '\'' +
+                ", readTime='" + readTime + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                '}';
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/model/Recipe.java
+```java
+package com.example.foodblog.model;
+
+import java.util.List;
+import java.util.Objects;
+
+public class Recipe {
+    private Long id;
+    private String title;
+    private String description;
+    private String difficulty;
+    private String cookingTime;
+    private double rating;
+    private String imageUrl;
+    private List<String> tags;
+    
+    public Recipe() {}
+    
+    public Recipe(Long id, String title, String description, String difficulty, String cookingTime, 
+                 double rating, String imageUrl, List<String> tags) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.difficulty = difficulty;
+        this.cookingTime = cookingTime;
+        this.rating = rating;
+        this.imageUrl = imageUrl;
+        this.tags = tags;
+    }
+    
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getTitle() {
+        return title;
+    }
+    
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public String getDifficulty() {
+        return difficulty;
+    }
+    
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+    
+    public String getCookingTime() {
+        return cookingTime;
+    }
+    
+    public void setCookingTime(String cookingTime) {
+        this.cookingTime = cookingTime;
+    }
+    
+    public double getRating() {
+        return rating;
+    }
+    
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
+    
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    
+    public List<String> getTags() {
+        return tags;
+    }
+    
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Recipe recipe = (Recipe) o;
+        return Objects.equals(id, recipe.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+    
+    @Override
+    public String toString() {
+        return "Recipe{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", difficulty='" + difficulty + '\'' +
+                ", cookingTime='" + cookingTime + '\'' +
+                ", rating=" + rating +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", tags=" + tags +
+                '}';
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/service/ArticleService.java
+```java
+package com.example.foodblog.service;
+
+import com.example.foodblog.model.Article;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class ArticleService {
+    
+    public List<Article> getAllArticles() {
+        return Arrays.asList(
+            new Article(1L, "意大利面的完美制作指南", "从选材到烹饪，手把手教你制作地道的意大利面，掌握火候和酱料搭配的秘诀。", "美食达人", "2024-01-15", "8", "/workspace/user-preview/images/ai_image_20260127_182215_468_ea2a37295cee4e39ba83334263bb3b11.png"),
+            new Article(2L, "中式炒菜的火候掌控", "揭秘中式炒菜的关键技巧，如何让食材保持鲜嫩多汁，掌握大火快炒的精髓。", "厨艺大师", "2024-01-20", "10", "/workspace/user-preview/images/ai_image_20260127_182232_357_b56cecf75f244f5db7f6b2d61dd1192f.png"),
+            new Article(3L, "烘焙入门：从零开始学做面包", "详细讲解面包制作的每个步骤，从和面到发酵，让你轻松掌握家庭烘焙技巧。", "烘焙专家", "2024-01-25", "15", "/workspace/user-preview/images/ai_image_20260127_182215_468_ea2a37295cee4e39ba83334263bb3b11.png")
+        );
+    }
+}
+```
+
+FILE: backend/src/main/java/com/example/foodblog/service/RecipeService.java
+```java
+package com.example.foodblog.service;
+
+import com.example.foodblog.model.Recipe;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class RecipeService {
+    
+    public List<Recipe> getAllRecipes() {
+        return Arrays.asList(
+            new Recipe(1L, "经典巧克力蛋糕", "浓郁的巧克力风味，松软的口感，完美的甜点选择。", "中等", "45", 4.8, 
+                "/workspace/user-preview/images/ai_image_20260127_182252_017_cec7f659bb9c49ae9bc3bdbde38d5032.png", 
+                Arrays.asList("甜点", "巧克力", "烘焙")),
+            new Recipe(2L, "番茄牛肉意面", "经典的意大利风味，番茄酱汁与嫩牛肉的完美结合。", "简单", "30", 4.9, 
+                "/workspace/user-preview/images/ai_image_20260127_182215_468_ea2a37295cee4e39ba83334263bb3b11.png", 
+                Arrays.asList("意面", "牛肉", "意大利")),
+            new Recipe(3L, "清蒸鲈鱼", "保持鱼肉的鲜嫩原味，清淡健康的中式烹饪方法。", "简单", "20", 4.7, 
+                "/workspace/user-preview/images/ai_image_20260127_182232_357_b56cecf75f244f5db7f6b2d61dd1192f.png", 
+                Arrays.asList("海鲜", "蒸", "健康"))
+        );
+    }
+}
+```
+
+FILE: backend/src/main/resources/application.properties
+```properties
+server.port=8080
+spring.application.name=food-blog-backend
+```
