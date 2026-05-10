@@ -1,17 +1,20 @@
-version: '3.8'
 #启动命令 docker compose -p flashcode -f docker-compose-mid.yml up -d
 services:
   flashcode-mysql:
     container_name: flashcode-mysql
     image: mysql:8.4.2
     ports:
-      - "3306:3306"
+      - "13306:3306"
     volumes:
       # 数据挂载
       - ../data/flashcodedata/mysql/data:/var/lib/mysql
       # 配置挂载
       - ./mysql/init/init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./mysql/sql:/opt/sql
+      - ../res/sql/db.sql:/opt/sql/db.sql
+      - ../res/sql/flashcode.sql:/opt/sql/flashcode.sql
+      - ../res/sql/nacosdata.sql:/opt/sql/nacosdata.sql
+      - ../res/sql/nacosdata-local.sql:/opt/sql/nacosdata-local.sql
     command: [
       'mysqld',
       '--innodb-buffer-pool-size=80M',
@@ -63,9 +66,9 @@ services:
       - ../data/flashcodedata/nacos/tomcatlogs/:/home/bit/nacos/tomcat/logs/
       - ./nacos/conf/application.properties:/home/nacos/conf/application.properties
     ports:
-      - "8848:8848"
-      - "9848:9848"
-      - "9849:9849"
+      - "18848:8848"
+      - "19848:9848"
+      - "19849:9849"
     restart: always
     networks:
       - flashcode_network
@@ -82,7 +85,7 @@ services:
     container_name: flashcode-redis
     image: redis:7.0.15
     ports:
-      - "6379:6379"
+      - "16379:6379"
     volumes:
       - ./redis/conf/redis.conf:/usr/local/etc/redis/redis.conf
       - ../data/flashcodedata/redis/data:/data
@@ -106,7 +109,7 @@ services:
       # 密码
       RABBITMQ_DEFAULT_PASS: bite@123
     ports:
-      - "5672:5672"
+      - "15673:5672"
       - "15672:15672"
     volumes:
       - ../data/flashcodedata/rabbitmq/log:/var/log/rabbitmq
@@ -129,7 +132,7 @@ services:
       - ./userapp/preview/nginx/scripts:/workspace/scripts
       - ./userapp/preview/nginx/conf/nginx.conf:/etc/nginx/nginx.conf
     ports:
-      - "80:80"
+      - "18082:80"
     restart: always
     networks:
       - flashcode_network
@@ -160,8 +163,8 @@ services:
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: minioadmin
     ports:
-      - "9001:9001"
-      - "9000:9000"
+      - "19001:9001"
+      - "19000:9000"
     volumes:
       - ../data/flashcodedata/milvus/miniodata:/minio_data
     command: minio server /minio_data --console-address ":9001"
@@ -193,7 +196,7 @@ services:
       retries: 3
     ports:
       - "19530:19530"
-      - "9091:9091"
+      - "19091:9091"
     networks:
       - flashcode_network
     depends_on:
@@ -206,7 +209,7 @@ services:
     environment:
       MILVUS_URL: flashcode-milvus-standalone:19530
     ports:
-      - "3000:3000"
+      - "13000:3000"
     restart: always
     networks:
       - flashcode_network
@@ -235,7 +238,7 @@ services:
     image: prom/prometheus:v2.47.2
     container_name: flashcode-prometheus
     ports:
-      - "9090:9090"
+      - "19090:9090"
     volumes:
       - ./prometheus/conf/prometheus.yml:/etc/prometheus/prometheus.yml
       - ../data/flashcodedata/prometheus/data:/prometheus
@@ -252,7 +255,7 @@ services:
     image: grafana/grafana:10.2.0
     container_name: flashcode-grafana
     ports:
-      - "3001:3000"
+      - "13001:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=bite@123
@@ -274,7 +277,7 @@ services:
     image: codercom/code-server:4.99.0-39
     user: root
     ports:
-      - "8080:8080"
+      - "18081:8080"
     volumes:
       - ../data/flashcodedata/userapp/user-code:/home/workspace
     working_dir: /home/workspace

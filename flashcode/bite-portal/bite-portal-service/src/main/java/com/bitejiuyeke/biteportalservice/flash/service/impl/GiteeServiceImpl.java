@@ -33,11 +33,14 @@ public class GiteeServiceImpl implements IGiteeService {
     @Value("${gitee.user-code.owner}")
     private String userAppCodeOwner;
 
-    @Value("${gitee.user-code.rpo}")
+    @Value("${gitee.user-code.repo}")
     private String userAppCodeRpo;
 
     @Value("${gitee.user-code.branch}")
     private String userAppCodeBranch;
+
+    @Value("${gitee.user-code.enabled}")
+    private boolean giteeEnabled;
 
     @Autowired
     private IUserService userService;
@@ -48,6 +51,10 @@ public class GiteeServiceImpl implements IGiteeService {
 
     @Override
     public void commit(Long appId, Path appPath, String appType, Map<String, String> files) {
+        if (!giteeEnabled) {
+            log.info("Gitee sync is disabled, skip commit for appId={}", appId);
+            return;
+        }
         if (CollectionUtils.isEmpty(files)) {
             return;
         }
@@ -70,6 +77,10 @@ public class GiteeServiceImpl implements IGiteeService {
 
     @Override
     public void pullUserAppCode(Long appId, Path userCodeBaseDir) {
+        if (!giteeEnabled) {
+            log.info("Gitee sync is disabled, skip pull for appId={}", appId);
+            return;
+        }
         try {
             String systemPrompt = "你是一个代码同步助手，负责调用 pullUserAppCode 工具从 Gitee 仓库同步代码到本地。并且请务必调用此工具";
             String userPrompt = String.format(
@@ -101,6 +112,10 @@ public class GiteeServiceImpl implements IGiteeService {
 
     @Override
     public void delete(Long appId) {
+        if (!giteeEnabled) {
+            log.info("Gitee sync is disabled, skip delete for appId={}", appId);
+            return;
+        }
         try {
             String systemPrompt = "你是一个代码删除助手，负责调用 deleteDirectory 工具删除 Gitee 仓库中的指定目录。请严格按照用户提供的参数调用工具，不要添加任何解释。";
 

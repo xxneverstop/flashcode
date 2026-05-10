@@ -102,12 +102,43 @@ public class IUserServiceImpl implements IUserService {
         }
     }
 
+    @Autowired
+    private org.springframework.core.env.Environment environment;
+
+    private boolean isDevFlashBypassRequest() {
+        jakarta.servlet.http.HttpServletRequest request =
+                com.bitejiuyeke.bitecommoncore.utils.ServletUtil.getRequest();
+
+        if (request == null) {
+            return false;
+        }
+
+        String uri = request.getRequestURI();
+        boolean flashWhitePath = uri.startsWith("/flash/requirements/")
+                || uri.startsWith("/flash/apps/")
+                || uri.startsWith("/agent/flash/");
+
+        boolean devProfile = java.util.Arrays.asList(environment.getActiveProfiles()).contains("dev");
+
+        return devProfile && flashWhitePath;
+    }
+
+
     /**
      * 获取用户登录信息
      * @return 用户信息DTO
      */
     @Override
     public UserDTO getLoginUser() {
+        if (isDevFlashBypassRequest()) {
+            UserDTO userDTO = new UserDTO();
+            userDTO.setUserId(1L);
+            userDTO.setUserName("dev-user");
+            userDTO.setUserFrom("app");
+            userDTO.setToken("dev-bypass");
+            return userDTO;
+        }
+
         // 1 获取当前登录的用户
         LoginUserDTO loginUserDTO = tokenService.getLoginUser();
         if (loginUserDTO == null) {

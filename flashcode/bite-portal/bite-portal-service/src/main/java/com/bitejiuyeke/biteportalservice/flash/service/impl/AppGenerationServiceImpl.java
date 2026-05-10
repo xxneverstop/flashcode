@@ -130,8 +130,7 @@ public class AppGenerationServiceImpl implements IAppGenerationService {
         if (app == null) {
             throw new ServiceException("应用不存在");
         }
-        String userDir = System.getProperty("user.dir");
-        Path userCodeBaseDir = Paths.get(userDir, "user-code/" + appId).toAbsolutePath();
+        Path userCodeBaseDir = FileUtil.workspaceRoot().resolve("user-code").resolve(appId.toString()).toAbsolutePath();
         try {
             if (!Files.exists(userCodeBaseDir) || !Files.isDirectory(userCodeBaseDir) || Files.list(userCodeBaseDir).findAny().isEmpty()) {
                 //从码云拉取代码
@@ -178,8 +177,7 @@ public class AppGenerationServiceImpl implements IAppGenerationService {
         if (app == null) {
             throw new ServiceException("应用不存在");
         }
-        String userDir = System.getProperty("user.dir");
-        Path userCodeBaseDir = Paths.get(userDir, "user-code/" + appId).toAbsolutePath();
+        Path userCodeBaseDir = FileUtil.workspaceRoot().resolve("user-code").resolve(appId.toString()).toAbsolutePath();
         try {
             if (!Files.exists(userCodeBaseDir) || !Files.isDirectory(userCodeBaseDir) || Files.list(userCodeBaseDir).findAny().isEmpty()) {
                 //从码云拉取代码
@@ -199,8 +197,7 @@ public class AppGenerationServiceImpl implements IAppGenerationService {
         }
         try {
             // 本地存储  ok     码云仓库  ok
-            String userDir = System.getProperty("user.dir");
-            Path userCodeBaseDir = Paths.get(userDir, "user-code/" + appId).toAbsolutePath();
+            Path userCodeBaseDir = FileUtil.workspaceRoot().resolve("user-code").resolve(appId.toString()).toAbsolutePath();
             Map<String, String> codeFiles = readCodeFiles(userCodeBaseDir);
 
             String appType = AppType.getAppType(app.getAppType());
@@ -222,8 +219,7 @@ public class AppGenerationServiceImpl implements IAppGenerationService {
         if (Objects.equals(DeployStatus.DEPLOYED.getValue(), app.getDeployStatus())) {
             return app.getAppUrl();
         }
-        String userDir = System.getProperty("user.dir");
-        Path userCodeBaseDir = Paths.get(userDir, "user-code/" + appId).toAbsolutePath();
+        Path userCodeBaseDir = FileUtil.workspaceRoot().resolve("user-code").resolve(appId.toString()).toAbsolutePath();
         try {
             if (!Files.exists(userCodeBaseDir) || !Files.isDirectory(userCodeBaseDir) || Files.list(userCodeBaseDir).findAny().isEmpty()) {
                 //从码云拉取代码

@@ -19,12 +19,22 @@ public final class FileUtil {
 
     private FileUtil() {}
 
+    public static Path workspaceRoot() {
+        String root = System.getProperty("flashcode.workspace.root");
+        if (root == null || root.isBlank()) {
+            root = System.getenv("FLASHCODE_WORKSPACE_ROOT");
+        }
+        if (root == null || root.isBlank()) {
+            root = System.getProperty("user.dir");
+        }
+        return Paths.get(root).toAbsolutePath();
+    }
+
     /**
      * 确保 preview 基础目录存在
      */
     public static Path ensureBaseDir(String path) throws IOException {
-        String userDir = System.getProperty("user.dir");
-        Path base = Paths.get(userDir, path).toAbsolutePath();
+        Path base = workspaceRoot().resolve(path).toAbsolutePath();
         if (!Files.exists(base)) {
             Files.createDirectories(base);
         }
@@ -75,8 +85,7 @@ public final class FileUtil {
         if (file == null || file.isEmpty()) {
             throw new ServiceException("文件为空");
         }
-        String userDir = System.getProperty("user.dir");
-        Path basePath = Paths.get(userDir, "/tmp").toAbsolutePath();
+        Path basePath = workspaceRoot().resolve("tmp").toAbsolutePath();
         try {
             if (!Files.exists(basePath)) {
                 Files.createDirectories(basePath);

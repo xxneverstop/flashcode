@@ -26,16 +26,16 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0', // 监听所有网络接口，允许通过 IP 地址访问
-    port: 80,
+    port: 5173,
     proxy: {
       '/portal': {
-        target: 'http://192.168.100.235',
+        target: 'http://localhost:18080',
         changeOrigin: true,
         secure: false,
       },
       // 如果需要代理预览页面以解决跨域问题，可以添加如下配置：
       '/preview': {
-        target: 'http://192.168.100.235:80', // 替换为实际的预览服务器地址
+        target: 'http://localhost:18082', // 替换为实际的预览服务器地址
         changeOrigin: true,
         secure: false,
         // 不重写路径，保留 /preview 前缀

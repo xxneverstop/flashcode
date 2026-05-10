@@ -26,19 +26,31 @@ public class DockerClientConfig {
 
     @Bean
     public DockerClient dockerClient() {
-        log.info("Docker host: {}", dockerHost);
-        if (StringUtils.isBlank(dockerHost)) {
+        String host = normalizeDockerValue(dockerHost);
+        String certPath = StringUtils.trimToNull(dockerCertPath);
+        log.info("Docker host: {}", host);
+        if (StringUtils.isBlank(host)) {
             throw new ServiceException("Docker host is not set");
         }
+        System.setProperty("DOCKER_HOST", host);
 
-        DefaultDockerClientConfig clientConfig = DefaultDockerClientConfig.createDefaultConfigBuilder()
-                .withDockerHost(dockerHost)
-                .withDockerTlsVerify(true)
-                .withDockerCertPath(dockerCertPath)
-                .build();
+        DefaultDockerClientConfig.Builder builder = DefaultDockerClientConfig.createDefaultConfigBuilder()
+                .withDockerHost(host)
+                .withDockerTlsVerify(StringUtils.isNotBlank(certPath));
+        if (StringUtils.isNotBlank(certPath)) {
+            builder.withDockerCertPath(certPath);
+        }
+        DefaultDockerClientConfig clientConfig = builder.build();
         return DockerClientBuilder
                 .getInstance(clientConfig)
                 .withDockerCmdExecFactory(new NettyDockerCmdExecFactory())
                 .build();
+    }
+
+    private String normalizeDockerValue(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replaceAll("[\\p{Z}\\s]+", "");
     }
 }

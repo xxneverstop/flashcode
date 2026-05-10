@@ -13,8 +13,7 @@ import java.util.Map;
 public class GeneratedAppWriter {
 
     public static Path ensureUsercodeDir() throws IOException {
-        String userDir = System.getProperty("user.dir");
-        Path base = Paths.get(userDir, "user-code").toAbsolutePath();
+        Path base = FileUtil.workspaceRoot().resolve("user-code").toAbsolutePath();
         if (!Files.exists(base)) {
             Files.createDirectories(base);
         }

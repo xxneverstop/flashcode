@@ -18,11 +18,16 @@ import java.util.stream.Stream;
 
 @Slf4j
 public class AppBuildUtil {
+    private static String npmCommand() {
+        return System.getProperty("os.name").toLowerCase().contains("win") ? "npm.cmd" : "npm";
+    }
 
     public static void buildVuePro(Long appId, Path nodeProjectDir, String previewDeployPath) {
         try {
-            runProcess(List.of("npm", "install"), nodeProjectDir);
-            runProcess(List.of("npm", "run", "build"), nodeProjectDir);
+            String npm = npmCommand();
+
+            runProcess(List.of(npm, "install"), nodeProjectDir);
+            runProcess(List.of(npm, "run", "build"), nodeProjectDir);
             Path distDir = nodeProjectDir.resolve("dist");
             Path targetDistDir = FileUtil.ensureAppDir(appId, previewDeployPath).resolve("dist");
             FileUtil.copyDirectory(distDir, targetDistDir);
@@ -30,10 +35,18 @@ public class AppBuildUtil {
             throw new RuntimeException(e);
         }
     }
-
+    private static String mvnCommand() {
+        return System.getProperty("os.name").toLowerCase().contains("win") ? "mvn.cmd" : "mvn";
+    }
     public static void buildSpringBoot(Long appId, Path springRootDir, DockerClient dockerClient, String previewDeployPath, String containerName) {
         try {
-            runProcess(List.of("mvn", "clean", "package", "-DskipTests"), springRootDir);
+            String mvn = mvnCommand();
+            log.info("Use mvn command: {}, JAVA_HOME={}, java.home={}",
+                    mvn, System.getenv("JAVA_HOME"), System.getProperty("java.home"));
+            runProcess(List.of(mvn, "-v"), springRootDir);
+            runProcess(List.of(mvn, "clean", "package", "-DskipTests"), springRootDir);
+
+
             Path targetDir = springRootDir.resolve("target");
             Path previewDir = FileUtil.ensureAppDir(appId, previewDeployPath);
             if (Files.exists(targetDir)) {

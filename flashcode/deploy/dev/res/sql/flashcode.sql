@@ -7,6 +7,8 @@ CREATE TABLE app (
      `app_doc`  text DEFAULT NULL COMMENT '应用需求文档',
      `preview_url` varchar(50) DEFAULT NULL COMMENT '应用预览地址',
      `app_screenshot` varchar(100) DEFAULT NULL COMMENT'应用截图',
+     `deploy_status` tinyint(1) DEFAULT 0 COMMENT 'deploy status',
+     `app_url` varchar(100) DEFAULT NULL COMMENT 'deploy url',
      PRIMARY KEY(`id`),
      KEY `idx_apps_user` (`user_id`)
 )  ENGINE = InnoDB AUTO_INCREMENT = 10000001 CHARACTER SET = utf8mb4 COMMENT = '应用信息表';

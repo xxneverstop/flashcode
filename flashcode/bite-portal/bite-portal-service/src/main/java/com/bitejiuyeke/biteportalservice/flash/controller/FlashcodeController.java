@@ -9,8 +9,12 @@ import com.bitejiuyeke.biteportalservice.flash.service.IAppGenerationService;
 import com.bitejiuyeke.biteportalservice.flash.service.IRequirementsService;
 import com.bitejiuyeke.biteportalservice.flash.service.ITestService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.ai.document.Document;
+
+import java.util.List;
 
 @RestController
 @Slf4j
@@ -25,6 +29,16 @@ public class FlashcodeController {
 
     @Autowired
     private ITestService testService;
+
+    @Autowired
+    private VectorStore vectorStore;
+
+    @GetMapping("/rag/test")
+    public List<Document> testRag(@RequestParam String question) {
+        return vectorStore.similaritySearch(question);
+    }
+
+
 
     //url ok  请求方法 ok  请求参数 ok  响应数据结构 ok
     //get  post  put  delete

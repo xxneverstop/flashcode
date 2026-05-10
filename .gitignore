@@ -1,4 +1,7 @@
+# Java / Maven build output
 target/
+*.class
+
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -9,3 +12,30 @@ buildNumber.properties
 .mvn/timing.properties
 # https://github.com/takari/maven-wrapper#usage-without-binary-jar
 .mvn/wrapper/maven-wrapper.jar
+
+# Node / frontend build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Logs and local env files
+logs/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# IDE / OS files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Local runtime/generated data
+flashcode/deploy/dev/data/
+flashcode/user-app-image/
